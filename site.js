@@ -1,6 +1,6 @@
 /* =========================================================
    JOTAVERSE: views, keyboard, small things.
-   the card itself is drawn by qsl/qsl.js.
+   the cards are drawn by cordel/cordel.js and qsl/qsl.js.
    ========================================================= */
 
 const VIEWS = ['home', 'works', 'me', 'links'];
@@ -94,28 +94,25 @@ function initCopy() {
 }
 
 /* ---------------------------------------------------------
-   the QSL card: a live thumbnail tossed on the home page,
-   the real one in a dialog over a blurred page
+   the cards: a live thumbnail of this season's tossed on the
+   home page, each real one in a dialog over the bare paper.
+   returns { open, close, leave }
    --------------------------------------------------------- */
-function initQsl() {
-    const dlg = document.getElementById('qsl-dialog');
-    const card = document.getElementById('card');
-    const thumb = document.getElementById('card-thumb');
-    if (!dlg || !card) return;
+function initCard({ name, card, wrap, text, thumb, tossed }) {
+    const $ = (id) => id && document.getElementById(id);
+    const dlg = $(name + '-dialog'), wrapEl = $(wrap), thumbEl = $(thumb), tossedEl = $(tossed);
+    if (!dlg) return null;
 
-    // the thumbnail mirrors the card, so the pen is visible from the home page too
-    const tg = thumb?.getContext('2d');
+    // the thumbnail mirrors the card, so it can be seen changing from the home page too
+    const tg = thumbEl?.getContext('2d');
     if (tg) {
         tg.imageSmoothingQuality = 'high';
-        card.addEventListener('qsl:draw', () => tg.drawImage(card, 0, 0, thumb.width, thumb.height));
+        $(card).addEventListener('card:draw', () => tg.drawImage($(card), 0, 0, thumbEl.width, thumbEl.height));
     }
 
     // the card flies between the thumbnail on the page and its place in the dialog
-    const wrap = document.getElementById('card-wrap');
-    const tossed = document.getElementById('open-qsl');
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function flight() {
-        const a = thumb?.getBoundingClientRect(), b = wrap.getBoundingClientRect();
+        const a = thumbEl?.getBoundingClientRect(), b = wrapEl.getBoundingClientRect();
         if (!a?.width || !b.width) return null;
         // the rects are of the rotated boxes; close enough for a ~10° tilt
         const k = a.width / b.width;
@@ -126,17 +123,18 @@ function initQsl() {
             { transform: 'rotate(-3deg)' },
         ];
     }
-    const open = () => {
+    const open = (fly = true) => {
         if (dlg.open) return;
         dlg.showModal();
+        history.replaceState(null, '', '#' + name);
         // showModal focuses the close button; the reading position is a better start
-        document.getElementById('qsl-text')?.focus({ preventScroll: true });
+        $(text)?.focus({ preventScroll: true });
         dlg.scrollTop = 0;
         requestAnimationFrame(() => dlg.classList.add('shown'));
-        const frames = !reduced && flight();
+        const frames = fly && !reduced && flight();
         if (frames) {
-            tossed.style.visibility = 'hidden';
-            wrap.animate(frames, { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            tossedEl.style.visibility = 'hidden';
+            wrapEl.animate(frames, { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
         }
     };
     let closing = false;
@@ -145,22 +143,51 @@ function initQsl() {
         closing = true;
         dlg.classList.remove('shown');
         const frames = !reduced && flight();
-        const done = () => { closing = false; tossed.style.visibility = ''; dlg.close(); };
-        if (frames) wrap.animate([...frames].reverse(), { duration: 450, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(done);
-        else done();
+        const done = () => { closing = false; if (tossedEl) tossedEl.style.visibility = ''; dlg.close(); };
+        if (frames) wrapEl.animate([...frames].reverse(), { duration: 450, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.then(done);
+        else setTimeout(done, reduced ? 0 : 320);
     };
-    tossed?.addEventListener('click', () => {
-        open();
-        history.replaceState(null, '', '#qsl');
-    });
-    document.getElementById('close-qsl')?.addEventListener('click', close);
+    // another card was just laid over this one: go away underneath it
+    const leave = () => setTimeout(() => {
+        dlg.classList.remove('shown');
+        if (tossedEl) tossedEl.style.visibility = '';
+        dlg.close();
+    }, reduced ? 0 : 380);
+    tossedEl?.addEventListener('click', () => open());
+    $('close-' + name)?.addEventListener('click', close);
     // a click on bare paper puts the card back
     dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });     // esc
     dlg.addEventListener('close', () => {
-        if (location.hash === '#qsl') history.replaceState(null, '', location.pathname + location.search);
+        if (location.hash === '#' + name) history.replaceState(null, '', location.pathname + location.search);
     });
-    if (location.hash === '#qsl') open();
+    if (location.hash === '#' + name) open();
+    return { open, close, leave };
+}
+
+function initCards() {
+    const cards = {
+        qsl: initCard({ name: 'qsl', card: 'card', wrap: 'card-wrap', text: 'qsl-text' }),
+        cordel: initCard({ name: 'cordel', card: 'cordel', wrap: 'cordel-wrap', text: 'cordel-text', thumb: 'cordel-thumb', tossed: 'open-cordel' }),
+    };
+    // from one card to another without going back to the page; closing always goes home
+    const names = Object.keys(cards);
+    const at = () => names.find((n) => location.hash === '#' + n);
+    let busy = false;
+    const swap = (to) => {
+        const from = at();
+        if (busy || !from || !cards[to] || to === from) return;
+        busy = true;
+        cards[to].open(false);
+        cards[from].leave();
+        setTimeout(() => { busy = false; }, 420);
+    };
+    document.querySelectorAll('[data-card]').forEach((b) => b.addEventListener('click', () => swap(b.dataset.card)));
+    document.addEventListener('keydown', (e) => {
+        if (e.target.closest('input') || !document.querySelector('dialog[open]')) return;
+        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (d) swap(names[names.indexOf(at()) + d]);
+    });
 }
 
 /* Last-Modified of the page, i.e. the last deploy */
@@ -176,7 +203,7 @@ initZoom();
 initViews();
 initCopy();
 initUpdated();
-initQsl();
+initCards();
 
 /* ---------------------------------------------------------
    ichthys: on hover (or a tap) a fish slips out from under the

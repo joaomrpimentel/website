@@ -13,7 +13,7 @@
    here with a future `from` — it takes over by itself on that day. */
 const EDITIONS = [
     {
-        no: 1, from: '2026-10-09',
+        no: 1, from: '2026-10-09', until: '2026-12-28',   // the cordel card took over
         paper: '#f3e8c9', ink: '#2741a6', table: '#1d1b19', pen: '#22369a',
         call: 'PP1J0TA', country: 'BRASIL',
         club1: 'JOTAVERSE', club2: 'ESPÍRITO SANTO',
@@ -76,6 +76,7 @@ const human = (d) => `${pad2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]} ${d.get
 
 const startOf = (ed) => new Date(ed.from + 'T00:00:00Z');
 function lastDayOf(ed) {
+    if (ed.until) return new Date(ed.until + 'T00:00:00Z');
     const next = EDITIONS[EDITIONS.indexOf(ed) + 1];
     return next ? new Date(startOf(next) - DAY) : null;
 }
@@ -611,6 +612,8 @@ function stage(ed, archived) {
     live.sig = [t, 1300]; t += 1300 + GAP_MS;
     write('to', toValue(), t);
     live.busyUntil = Math.max(live.busyUntil, t + 1600);
+    // an archived card is already written: no pen, no clock
+    if (archived) { live.times = {}; live.check = live.sig = null; live.busyUntil = 0; }
 
     toInput.disabled = archived;
     $('download') && ($('download').hidden = archived);
@@ -636,7 +639,6 @@ function frame(now) {
     raf = 0;
     const focused = document.activeElement === toInput && !live.archived;
     drawCard(ctx, live.ed, live, { now, caret: focused, hint: !live.archived && now > live.busyUntil - 1600 });
-    cv.dispatchEvent(new Event('qsl:draw'));     // the home page mirrors the card into a thumbnail
     if (now < live.busyUntil || focused) raf = requestAnimationFrame(frame);
 }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -769,7 +771,7 @@ function init() {
         .catch(() => {})
         .finally(() => {
             buildLog();
-            stage(asked || cur, !!asked);
+            stage(asked || cur, !!asked || (!!cur.until && ymd(now) > cur.until));
             setInterval(tick, 1000);
         });
 }
