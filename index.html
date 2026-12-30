@@ -15,8 +15,8 @@
     <meta name="theme-color" content="#f4f1ea">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Newsreader + Geist for the page, Jacquard 24 for the pixel blackletter accents, GFS Didot for the greek; Archivo + Reenie Beanie are the card's print and pen -->
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Black&family=GFS+Didot&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Jacquard+24&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Reenie+Beanie&display=swap" rel="stylesheet">
+    <!-- Newsreader + Geist for the page, Jacquard 24 for the pixel blackletter accents, GFS Didot for the greek; Archivo + Reenie Beanie are the QSL's print and pen, Bevan + Vollkorn the cordel's type -->
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Archivo+Black&family=GFS+Didot&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Jacquard+24&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Reenie+Beanie&family=Bevan&family=Vollkorn:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="site.css">
 </head>
 
@@ -86,10 +86,10 @@
                     <p class="visually-hidden" id="pet-live" aria-live="polite"></p>
                 </div>
 
-                <!-- the collectible, tossed on the corner -->
-                <button type="button" class="tossed" id="open-qsl" aria-haspopup="dialog">
-                    <canvas id="card-thumb" width="700" height="450" aria-hidden="true"></canvas>
-                    <span class="tossed-note"><span class="label" data-i18n="qsl-season">QSL Nº 01 · desta temporada</span><span data-i18n="qsl-open">abrir ↗</span></span>
+                <!-- the card of the season, tossed on the corner -->
+                <button type="button" class="tossed" id="open-cordel" aria-haspopup="dialog">
+                    <canvas id="cordel-thumb" width="700" height="450" aria-hidden="true"></canvas>
+                    <span class="tossed-note"><span class="label" data-i18n="cordel-season">Cartão Nº 02 · desta temporada</span><span data-i18n="qsl-open">abrir ↗</span></span>
                 </button>
             </div>
         </section>
@@ -184,6 +184,37 @@
         <span class="foot-keys"><kbd>1</kbd> <span data-i18n="keys">A</span> <kbd>4</kbd> <span data-i18n="keys-2">TROCAM DE TELA</span></span>
     </footer>
 
+    <!-- ============ CORDEL DIALOG ============ -->
+    <dialog class="qsl-dialog" id="cordel-dialog" aria-labelledby="cordel-title">
+        <button type="button" class="dialog-close mono-s" id="close-cordel"><span data-i18n="close-l">esc · fechar</span> ×</button>
+        <div class="qsl-dialog-card">
+            <div class="card-wrap" id="cordel-wrap">
+                <canvas id="cordel" class="card-canvas" width="2100" height="1350" role="img" data-i18n-aria="cordel" aria-label="Cartão em xilogravura. Um rosto enterrado de olhos abertos, com uma porta dentro da boca. Dele saem raízes que viram flores com olho, boca e mão. Em cima, uma criança sem rosto na frente de uma porta sem casa, entre a chuva e um sol que olha. Ao lado, os versos: Saí só pra ver a chuva, deixei a porta encostada. Quem cresceu foi a raiz. A flor não me disse nada."></canvas>
+                <input id="cordel-name" class="to-input" maxlength="12" autocomplete="off" autocapitalize="characters"
+                       spellcheck="false" data-i18n-aria="cordel-to" aria-label="Seu nome, entalhado na testa do rosto enterrado">
+            </div>
+            <p class="card-hint" data-i18n="cordel-hint">✎ <b>clique na testa</b> e escreva seu nome</p>
+        </div>
+        <div class="qsl-dialog-text" id="cordel-text" tabindex="-1">
+            <p class="label" data-i18n="cordel-live">Cartão Nº 02 · verão de 2026–27</p>
+            <h2 id="cordel-title" data-i18n="cordel-title">A flor que olha</h2>
+            <p data-i18n="cordel-1">Cordel é poesia impressa em folheto barato, vendido em feira, pendurado num barbante. A capa quase sempre é uma xilogravura.</p>
+            <p data-i18n="cordel-2">Esta eu fiz em cima de <a href="http://arquivopessoa.net/textos/986" target="_blank" rel="noopener">“Se eu morrer novo”</a>, do Alberto Caeiro.</p>
+            <dl class="facts">
+                <div><dt class="label" data-i18n="qsl-feat">neste cartão</dt><dd data-i18n="cordel-feat-v">Um rosto enterrado, e as flores que nascem dele.</dd></div>
+                <div><dt class="label" data-i18n="cordel-yours">o seu</dt><dd data-i18n="cordel-3">Clique na testa e escreva seu nome. Ele sai entalhado junto.</dd></div>
+            </dl>
+            <div class="card-actions">
+                <button type="button" class="pill" id="cordel-again" data-i18n="cordel-again">entalhar de novo</button>
+                <button type="button" class="pill" id="cordel-download" data-i18n="cordel-dl">baixar ↓</button>
+            </div>
+        </div>
+        <nav class="card-nav" data-i18n-aria="cards" aria-label="Cartões">
+            <button type="button" data-card="qsl"><kbd>01</kbd><span data-i18n="qsl-title">Cartão QSL</span></button>
+            <button type="button" data-card="cordel" aria-current="true"><kbd>02</kbd><span data-i18n="cordel-title">A flor que olha</span></button>
+        </nav>
+    </dialog>
+
     <!-- ============ QSL DIALOG ============ -->
     <!-- not a panel: like the egg, the card is picked up off the page and the
          page steps back. site.js flies it in from the thumbnail and back out -->
@@ -191,23 +222,26 @@
         <button type="button" class="dialog-close mono-s" id="close-qsl"><span data-i18n="close-l">esc · fechar</span> ×</button>
         <div class="qsl-dialog-card">
             <div class="card-wrap" id="card-wrap">
-                <canvas id="card" width="2100" height="1350" role="img" data-i18n-aria="card" aria-label="Cartão QSL de PP1JØTA, que se preenche sozinho"></canvas>
+                <canvas id="card" class="card-canvas" width="2100" height="1350" role="img" data-i18n-aria="card" aria-label="Cartão QSL de PP1JØTA, que se preenche sozinho"></canvas>
                 <input id="to" class="to-input" maxlength="10" autocomplete="off" autocapitalize="characters"
                        spellcheck="false" data-i18n-aria="to" aria-label="Seu nome ou indicativo, escrito no campo TO RADIO">
             </div>
             <p class="card-hint" id="hint" data-i18n="qsl-hint">✎ clique em <b>TO RADIO</b> e escreva seu indicativo ou nome</p>
         </div>
         <div class="qsl-dialog-text" id="qsl-text" tabindex="-1">
-            <p class="label" data-i18n="qsl-live">QSL Nº 01 · no ar desde 9 out 2026</p>
+            <p class="label" data-i18n="qsl-live">QSL Nº 01 · 9 out a 28 dez 2026</p>
             <h2 id="qsl-title" data-i18n="qsl-title">Cartão QSL</h2>
             <p data-i18n="qsl-1">Depois de um contato, radioamadores mandam um cartão-postal um pro outro confirmando que ele aconteceu. Esse cartão é o QSL.</p>
-            <p data-i18n="qsl-2">O site tem um cartão por temporada. Este é o primeiro. Quando sair o próximo, este vai pro arquivo e para de mudar.</p>
+            <p data-i18n="qsl-2">O site tem um cartão por temporada. Este foi o primeiro. Agora está no arquivo e parou no último dia dele.</p>
             <dl class="facts">
                 <div><dt class="label" data-i18n="qsl-feat">neste cartão</dt><dd data-i18n="qsl-feat-v"><i>Entoloma virescens</i>, um cogumelo da Mata Atlântica aqui do Espírito Santo, azul do chapéu ao pé.</dd></div>
-                <div><dt class="label" data-i18n="qsl-yours">o seu</dt><dd data-i18n="qsl-3">Escreva seu indicativo, ou só seu nome, em TO RADIO. A data e a hora se preenchem sozinhas.</dd></div>
             </dl>
             <button type="button" class="pill" id="download" data-i18n="qsl-dl">baixar meu cartão ↓</button>
         </div>
+        <nav class="card-nav" data-i18n-aria="cards" aria-label="Cartões">
+            <button type="button" data-card="qsl" aria-current="true"><kbd>01</kbd><span data-i18n="qsl-title">Cartão QSL</span></button>
+            <button type="button" data-card="cordel"><kbd>02</kbd><span data-i18n="cordel-title">A flor que olha</span></button>
+        </nav>
     </dialog>
 
     <div class="pet-hint" id="pet-hint" aria-hidden="true"></div>
@@ -218,6 +252,8 @@
 
     <script src="i18n.js" defer></script>
     <script src="qsl/qsl.js" defer></script>
+    <script src="cordel/gravura.js" defer></script>
+    <script src="cordel/cordel.js" defer></script>
     <script src="site.js" defer></script>
     <script src="pet.js" defer></script>
 </body>

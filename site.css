@@ -228,7 +228,7 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
     transition: transform 0.45s var(--ease);
 }
 .tossed:hover, .tossed:focus-visible { transform: rotate(4deg) translateY(-6px) scale(1.03); outline: none; }
-#card-thumb {
+#cordel-thumb {
     display: block; width: 100%; height: auto; border-radius: 3px;
     box-shadow: 0 1px 1px rgba(40,35,25,0.1), 0 14px 30px rgba(40,35,25,0.14);
 }
@@ -265,7 +265,7 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
 .dialog-close:hover { color: var(--ink); }
 .qsl-dialog-card { display: flex; flex-direction: column; gap: 1.1rem; }
 .card-wrap { position: relative; transform: rotate(-3deg); transform-origin: 50% 50%; }
-#card {
+.card-canvas {
     display: block; width: 100%; height: auto; border-radius: 3px;
     box-shadow: 0 1px 1px rgba(40,35,25,0.1), 0 14px 30px rgba(40,35,25,0.14), 0 40px 80px -30px rgba(40,35,25,0.25);
 }
@@ -280,6 +280,8 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
     font-size: 16px;            /* stops iOS zooming on focus */
     cursor: text;
 }
+/* the forehead of the buried face, and a bit around it for fingers */
+#cordel-name { left: 17%; top: 57%; width: 24.5%; height: 10%; }
 .to-input:focus { outline: 1.5px dashed var(--blue); outline-offset: -4px; }
 .card-hint { margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
 .card-hint b { color: var(--blue); font-weight: 500; }
@@ -298,6 +300,18 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
     font-family: var(--mono); font-size: 0.76rem; color: var(--ink);
     transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
+.card-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.8rem 0 1.4rem; }
+/* one season to the next, always in the same place whatever card is up */
+.card-nav { position: fixed; left: 0; right: 0; bottom: 1.8rem; display: flex; justify-content: center; gap: 1.8rem; pointer-events: none; }
+.card-nav button {
+    pointer-events: auto; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0;
+    border: 0; background: none; cursor: pointer;
+    font-family: var(--serif); font-size: 1.15rem; color: var(--muted);
+}
+.card-nav button:hover { color: var(--ink); }
+.card-nav [aria-current] { color: var(--ink); font-style: italic; cursor: default; }
+.card-nav [aria-current] kbd { background: var(--blue); border-color: var(--blue); color: #fff; }
+#cordel-dialog[open] { grid-template-columns: minmax(0, 760px) minmax(0, 27rem); }
 .pill:hover { background: var(--ink); color: var(--paper); }
 
 /* ---------- works ---------- */
@@ -455,7 +469,7 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
     .headline { grid-column: 1; font-size: clamp(2.2rem, 10vw, 3rem); white-space: normal; }
     .tossed { grid-column: 1; grid-row: 3; justify-self: center; align-self: start; width: min(80%, 320px); margin: 2rem 0 3rem; transform: rotate(-5deg); }
     /* taller than the screen: centring would push the top out of scroll reach */
-    .qsl-dialog[open] { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+    .qsl-dialog[open], #cordel-dialog[open] { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
     .qsl-dialog { padding-top: 64px; }
     .qsl-dialog-card { padding: 0 6px; }
     /* a bar with paper under it, so the text scrolls behind it and not through it */
@@ -468,6 +482,11 @@ body.pet-focus .pet-close { opacity: 1; visibility: visible; }
     .links .mono-s { grid-row: 2; word-break: break-all; }
     .links .go { grid-row: 1 / 3; grid-column: 2; }
     .foot-keys { display: none; }
+}
+
+/* no spare room under the card: the switch goes after the text */
+@media (max-width: 760px), (max-height: 720px) {
+    .card-nav { position: static; grid-column: 1 / -1; margin: 0.5rem 0 1rem; }
 }
 
 /* ---------- touch ---------- */
